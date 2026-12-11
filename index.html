@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Bio Optimizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white min-h-screen">
+
+  <div class="max-w-lg mx-auto px-5 py-10">
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+        X Bio Optimizer
+      </h1>
+      <p class="text-gray-400 mt-2">Make your bio stand out</p>
+    </div>
+
+    <!-- Mode Buttons -->
+    <div class="flex bg-gray-800 p-1 rounded-xl mb-6">
+      <button onclick="setMode('optimize')" id="btn-optimize" class="flex-1 py-3 rounded-lg font-medium bg-blue-600">
+        Optimize Existing
+      </button>
+      <button onclick="setMode('generate')" id="btn-generate" class="flex-1 py-3 rounded-lg font-medium text-gray-400">
+        Generate New
+      </button>
+    </div>
+
+    <!-- Optimize Section -->
+    <div id="optimize-section">
+      <textarea id="bio-input" placeholder="Apna current bio yahan paste karo..." rows="4"
+        class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl focus:outline-none focus:border-blue-500 resize-none mb-4"></textarea>
+    </div>
+
+    <!-- Generate Section -->
+    <div id="generate-section" class="hidden space-y-4 mb-4">
+      <input id="name-input" placeholder="Tumhara naam (optional)"
+        class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl focus:outline-none">
+      <input id="role-input" placeholder="Role (e.g. Developer, Creator, Founder)"
+        class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl focus:outline-none">
+    </div>
+
+    <!-- Niche -->
+    <select id="niche" class="w-full p-4 bg-gray-800/50 border border-gray-700 rounded-xl mb-4">
+      <option>Tech</option>
+      <option>Finance</option>
+      <option>Crypto</option>
+      <option>Fitness</option>
+      <option>Marketing</option>
+      <option>Entrepreneur</option>
+      <option>Lifestyle</option>
+      <option>Education</option>
+      <option>Gaming</option>
+      <option>General</option>
+    </select>
+
+    <button onclick="generateBios()"
+      class="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl font-semibold text-lg">
+      Generate
+    </button>
+
+    <!-- Results -->
+    <div id="results" class="mt-10 space-y-4"></div>
+  </div>
+
+  <script>
+    let currentMode = 'optimize';
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('optimize-section').classList.toggle('hidden', mode !== 'optimize');
+      document.getElementById('generate-section').classList.toggle('hidden', mode !== 'generate');
+      
+      document.getElementById('btn-optimize').className = mode === 'optimize' 
+        ? 'flex-1 py-3 rounded-lg font-medium bg-blue-600' 
+        : 'flex-1 py-3 rounded-lg font-medium text-gray-400';
+      
+      document.getElementById('btn-generate').className = mode === 'generate' 
+        ? 'flex-1 py-3 rounded-lg font-medium bg-purple-600' 
+        : 'flex-1 py-3 rounded-lg font-medium text-gray-400';
+    }
+
+    function generateBios() {
+      const niche = document.getElementById('niche').value;
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+
+      let bios = [];
+
+      if (currentMode === 'optimize') {
+        let bio = document.getElementById('bio-input').value.trim();
+        if (!bio) return alert('Bio likho pehle');
+
+        if (bio.length > 150) bio = bio.slice(0, 147) + '...';
+        bio = bio.replace(/,/g, ' |').replace(/\s+/g, ' ');
+
+        bios = [
+          bio,
+          bio + ' | DM for collabs',
+          niche + ' Creator | ' + bio
+        ];
+      } else {
+        const name = document.getElementById('name-input').value.trim();
+        const role = document.getElementById('role-input').value.trim() || 'Creator';
+
+        bios = [
+          `${role} | Building in ${niche} | Sharing what I learn`,
+          `Helping people with ${niche.toLowerCase()} | ${role}`,
+          `${niche} Enthusiast | ${role} | Let's connect`,
+          `Passionate about ${niche} | ${role} | Growth focused`,
+          `\( {name ? name + ' | ' : ''} \){role} in ${niche} space`
+        ];
+      }
+
+      bios.forEach(bio => {
+        const div = document.createElement('div');
+        div.className = 'bg-gray-800/60 border border-gray-700 p-5 rounded-2xl';
+        div.innerHTML = `
+          <p class="text-lg leading-relaxed">${bio}</p>
+          <div class="flex justify-between items-center mt-3 text-sm text-gray-400">
+            <span>${bio.length}/160</span>
+            <button onclick="copyText('${bio.replace(/'/g, "\\'")}')" class="px-4 py-1.5 bg-gray-700 rounded-lg">Copy</button>
+          </div>
+        `;
+        resultsDiv.appendChild(div);
+      });
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      alert('Copied!');
+    }
+  </script>
+</body>
+</html>
